@@ -1,0 +1,5 @@
+{
+  "name": "career-kit",
+  "owner": { "name": "career-kit" },
+  "plugins": [ { "name": "career-kit", "source": "./", "description": "Your career, set up once, then a fit check, a resume and interview prep for any job." } ]
+}

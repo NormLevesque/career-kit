@@ -1,0 +1,22 @@
+# Alex Rivera is made up. Every fact in this example is invented.
+name: "Alex Rivera"
+contact_line: "Springfield, USA   ·   alex.rivera@example.com   ·   linkedin.com/in/example"
+headline: "Digital product leader · Loyalty and growth · Experimentation"
+
+targets:
+  roles: ["VP, Digital Product", "VP, Digital Experience", "Head of Product"]
+  levels: [VP, head of]
+  kinds_of_company: [growth, established]
+
+must_haves:
+  - {id: level, text: "VP or head-of level"}
+  - {id: pay-floor, text: "Base pay of at least 220,000"}
+  - {id: consumer, text: "A consumer business"}
+
+nice_to_haves: ["Membership or loyalty is core to the business", "Two office days or fewer"]
+
+pay: {floor: 220000, good: 250000, great: 280000}
+work: {max_commute_minutes: 45, max_office_days: 3}
+weights: {fit: 30, scope: 20, org: 15, pay: 15, work: 10, culture: 10}
+
+why_now: "I've built Harborline's product team into one that tests its way to growth. I want a membership brand where the digital experience is the product."

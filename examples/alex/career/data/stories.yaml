@@ -1,0 +1,28 @@
+# Alex Rivera is made up. Every fact in this example is invented.
+version: 1.0
+updated: 2026-10-10
+stories:
+  - id: s-checkout
+    title: "The checkout rebuild"
+    claims: [harborline-checkout]
+    answers: [experimentation, growth, biggest-accomplishment, platform-migration]
+    tier: 1
+    status: reviewed
+    situation: "Checkout had the highest drop-off on the site."
+    task: "Rebuild it without a freeze in peak season."
+    action: "Ran the rebuild behind feature flags and tested each step."
+    result: "Conversion rose 12%."
+    short: "Checkout was our biggest leak. We rebuilt it step by step behind flags and tested every change. Conversion rose 12%."
+    probes: ["What would you do differently?"]
+  - id: s-loyalty
+    title: "Launching loyalty"
+    claims: [harborline-loyalty]
+    answers: [new-product, zero-to-one, customer-research, growth]
+    tier: 1
+    status: draft
+    situation: "Repeat purchase was flat."
+    task: "Launch a loyalty program in a year."
+    action: "Interviewed members, piloted two models, launched the winner."
+    result: "300K members in the first year."
+    short: "Repeat purchase was flat, so we piloted two loyalty models with real members and launched the winner. It reached 300K members in year one."
+    probes: ["How did you measure incrementality?"]

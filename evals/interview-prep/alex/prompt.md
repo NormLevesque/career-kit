@@ -1,0 +1,1 @@
+Prep me for the hiring manager round at Example Co on December 18, 2026. I'm meeting Dana Smith, the Chief Digital Officer; you don't need to research her. I'm answering up front, so don't ask me anything. Don't run a practice question this time.

@@ -1,0 +1,28 @@
+# Alex Rivera is made up. Every fact in this example is invented.
+target: example-target
+evaluation: career/data/evaluations/example-target.yaml
+posting: career/data/postings/example-target.md
+version: 1
+status: draft
+headline: "Digital Product Leader  ·  Loyalty & Growth  ·  Experimentation"
+summary:
+  - text: "I'm a product leader with fifteen years in consumer digital. I build teams that test their way to growth."
+    claims: [general-years]
+  - text: "What I want next is a membership brand where the digital experience is the product."
+    aim: true
+how_i_work:
+  - {label: "Test Everything", text: "Every big change ships behind a test; the checkout rebuild lifted conversion 12%.", claims: [harborline-checkout]}
+  - {label: "Members First", text: "I start from what members do: our loyalty program reached 300K members in year one.", claims: [harborline-loyalty]}
+  - {label: "Build Leaders", text: "I grow leaders from within the team I have.", claims: []}
+experience:
+  - company: Harborline
+    subline: {text: "~$400M online home-goods retailer", claims: [harborline-descriptor]}
+    titles: auto
+    bullets:
+      - {label: "Scope", text: "I lead 45 people across product management, design, and web engineering.", claims: [harborline-scope]}
+      - {label: "Loyalty", text: "I launched a loyalty program that reached 300K members in its first year.", claims: [harborline-loyalty]}
+      - {label: "Checkout", text: "I led the checkout rebuild that lifted conversion 12%.", claims: [harborline-checkout]}
+  - company: Cedarpoint
+    titles: auto
+    bullets:
+      - {label: "Search", text: "I rebuilt site search, cutting zero-result searches by half.", claims: [cedarpoint-search]}

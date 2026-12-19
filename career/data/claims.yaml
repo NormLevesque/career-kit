@@ -1,0 +1,7 @@
+# Your career facts. One place for every fact a resume or interview can use, each with where it came from.
+# "Set up my career" builds this from your resumes, LinkedIn export and reviews. You approve every fact.
+version: 1.0
+updated: null
+roles: []        # - {company: Acme, title: "Product Manager", start: 2021-03, end: present, location: "Denver, CO"}
+education: []    # - {degree: "B.S., Biology", school: "State University"}
+claims: []

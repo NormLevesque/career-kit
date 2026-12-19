@@ -1,0 +1,127 @@
+# Alex Rivera is made up. Every fact in this example is invented.
+# Example claims ledger for a fictional persona (Alex Rivera). Shape matches the real ledger; every fact is invented.
+version: 1.0
+updated: 2026-10-10
+
+roles:
+  - {company: Harborline, title: "VP, Digital Product", start: 2023-04, end: present, location: "Springfield, USA"}
+  - {company: Harborline, title: "Director, Digital Product", start: 2020-06, end: 2023-04, location: "Springfield, USA"}
+  - {company: Cedarpoint, title: "Senior Product Manager", start: 2016-01, end: 2020-06, location: "Shelbyville, USA"}
+
+education:
+  - {degree: "B.A., Economics", school: "Example State University"}
+
+claims:
+  - id: harborline-descriptor
+    statement: "Harborline is a ~$400M online home-goods retailer."
+    values: ["~$400M"]
+    company: Harborline
+    period: 2020-present
+    ownership: owned
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: high
+    tier: 1
+    usage: resume
+    status: active
+    tags: [context]
+
+  - id: harborline-scope
+    statement: "I lead 45 people across product management, design, and web engineering."
+    values: ["45"]
+    company: Harborline
+    period: 2023-present
+    ownership: owned
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: high
+    tier: 1
+    usage: resume
+    status: active
+    tags: [team]
+
+  - id: harborline-checkout
+    statement: "I led the checkout rebuild that lifted conversion 12%."
+    values: ["12%"]
+    company: Harborline
+    period: 2022
+    ownership: led
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: high
+    tier: 1
+    usage: resume
+    status: active
+    tags: [growth, experimentation]
+
+  - id: harborline-loyalty
+    statement: "I launched a loyalty program that reached 300K members in its first year."
+    values: ["300K"]
+    company: Harborline
+    period: 2024
+    ownership: owned
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: high
+    tier: 1
+    usage: resume
+    status: active
+    tags: [loyalty, growth]
+
+  - id: harborline-budget-detail
+    statement: "The platform budget is about $6M a year."
+    values: ["$6M"]
+    company: Harborline
+    period: 2024-present
+    ownership: owned
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: medium
+    tier: 2
+    usage: interview
+    status: active
+    tags: [budget]
+    notes: "Spoken only: shows how interview-only claims are kept off paper."
+
+  - id: cedarpoint-search
+    statement: "I rebuilt site search, cutting zero-result searches by half."
+    values: []
+    company: Cedarpoint
+    period: 2018
+    ownership: led
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: high
+    tier: 1
+    usage: resume
+    status: active
+    tags: [search]
+
+  - id: cedarpoint-old-metric
+    statement: "Grew revenue $90M."
+    values: ["$90M"]
+    company: Cedarpoint
+    period: 2019
+    ownership: contributed
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: low
+    tier: 1
+    usage: never
+    status: retired
+    retired: {date: 2026-10-01, reason: "Not owned by the persona; shows how retired figures are blocked by lint."}
+    tags: [growth]
+
+  - id: general-years
+    statement: "Fifteen years in consumer digital product."
+    values: []
+    company: General
+    period: 2011-present
+    ownership: owned
+    source: "Example fixture"
+    verified: 2026-10-01
+    confidence: high
+    tier: 1
+    usage: resume
+    status: active
+    tags: [summary]

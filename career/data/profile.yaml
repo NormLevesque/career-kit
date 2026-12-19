@@ -1,0 +1,21 @@
+# Your career profile: who you are on paper, what you're looking for, and what you won't take.
+# "Set up my career" fills this in with you. The job fit check and the resume builder read it.
+name: ""
+contact_line: ""          # city · email · LinkedIn, as it should appear on a resume
+headline: ""              # one line: what you do and what you're known for
+
+targets:
+  roles: []               # titles you'd take, in your words
+  levels: []              # for example: senior manager, director
+  kinds_of_company: []    # established | growth | mission (career/rules/target-profiles.yaml)
+
+must_haves: []            # a job that fails one is out. One line each:
+                          # - {id: pay-floor, text: "Base pay of at least 150,000"}
+
+nice_to_haves: []         # things that raise a job, in your words
+
+pay: {}                   # base pay: {floor: 150000, good: 175000, great: 200000}
+work: {}                  # {max_commute_minutes: 45, max_office_days: 3}
+weights: {fit: 30, scope: 20, org: 15, pay: 15, work: 10, culture: 10}
+
+why_now: ""               # why you're looking, in your words. Interviews ask.

@@ -1,0 +1,25 @@
+# How a resume leads, by the kind of company. The job fit check sets `profile:` in each evaluation;
+# career/engine/coverage.py checks the value against this file and prints the lead.
+# Copy this file to your own career/rules/ to change it.
+version: 1.0
+profiles:
+  established:
+    description: "Large or well-established company: lead with scope, influence and results at scale."
+    lead_proof:
+      - scope and scale (people, budget, customers)
+      - influence across teams you don't run
+      - measured results at scale
+      - working with senior leaders
+  growth:
+    description: "Growing company: lead with speed, cost and building things yourself."
+    lead_proof:
+      - results per time and cost
+      - building and prototyping hands-on
+      - growing a team from few to many
+      - speed of change
+  mission:
+    description: "Nonprofit, public sector or mission-led company: lead with the people served and what changed for them."
+    lead_proof:
+      - who was served and what changed for them
+      - doing more with a fixed budget
+      - partnering across groups

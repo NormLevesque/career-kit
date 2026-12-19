@@ -1,0 +1,30 @@
+# Starter interview question bank. Families match the `answers` tags in stories.yaml.
+# Interview prep starts every packet from these, then adds questions for the role and company.
+# Leadership questions first, then questions for people who do the work themselves. Copy it to your own
+# career/rules/ and change it to fit your work.
+version: 1.0
+updated: 2026-12-14
+questions:
+  - {id: q-walk-me-through, q: "Walk me through your background and why this role.", families: [leadership-philosophy, biggest-accomplishment], round: [recruiter, hiring-manager]}
+  - {id: q-biggest-accomplishment, q: "What's the accomplishment you're proudest of in the last few years?", families: [biggest-accomplishment, business-case], round: [hiring-manager, executive]}
+  - {id: q-high-stakes, q: "Tell me about a high-stakes call you made and how you made it.", families: [high-stakes-decision, business-case], round: [hiring-manager, executive]}
+  - {id: q-influence, q: "How do you get teams that don't report to you to move?", families: [influence-without-authority, alignment, stakeholder-management], round: [hiring-manager, peer, executive]}
+  - {id: q-operating-model, q: "Tell me about an operating-model change you led across departments.", families: [operating-model, change-management], round: [hiring-manager, executive]}
+  - {id: q-build-team, q: "How do you build and develop a leadership team?", families: [developing-people, building-teams, delegation], round: [hiring-manager, peer]}
+  - {id: q-experimentation, q: "How do you decide what to test, and how do results change the roadmap?", families: [experimentation, growth], round: [hiring-manager, peer]}
+  - {id: q-customer-insight, q: "How do you turn customer insight into product decisions?", families: [customer-research, strategy, growth], round: [hiring-manager, executive]}
+  - {id: q-ai, q: "What are you doing with AI, personally and with your teams?", families: [ai-strategy, innovation, adoption], round: [hiring-manager, executive, peer]}
+  - {id: q-platform, q: "Tell me about a platform migration or modernization you led.", families: [platform-migration, technical-leadership, execution], round: [hiring-manager, peer]}
+  - {id: q-turnaround, q: "Tell me about a team or function you turned around.", families: [turnaround, execution-under-constraints], round: [hiring-manager]}
+  - {id: q-conflict, q: "Tell me about a hard disagreement with a peer or executive.", families: [conflict, stakeholder-management], round: [hiring-manager, peer, executive]}
+  - {id: q-cost, q: "Tell me about a time you had to cut cost without losing the plan.", families: [cost-reduction, prioritization], round: [hiring-manager, executive]}
+  - {id: q-zero-to-one, q: "Tell me about something you took from zero to launch.", families: [new-product, zero-to-one, revenue], round: [hiring-manager]}
+  - {id: q-weakness, q: "What's a growth edge you're working on?", families: [weakness, self-awareness, feedback], round: [recruiter, hiring-manager]}
+  - {id: q-first-90, q: "What would your first 90 days look like here?", families: [], round: [hiring-manager, executive], note: "Answered from what you know about the company and the role, not a story."}
+  - {id: q-questions, q: "What questions do you have for us?", families: [], round: [recruiter, hiring-manager, peer, executive], note: "Bring three, from what you learned about the company."}
+  - {id: q-hardest-problem, q: "Tell me about the hardest problem you solved in your last role.", families: [problem-solving, biggest-accomplishment, execution], round: [hiring-manager, peer]}
+  - {id: q-ambiguity, q: "Tell me about a time the goal was unclear. What did you do?", families: [ambiguity, prioritization, execution], round: [hiring-manager, peer]}
+  - {id: q-mistake, q: "Tell me about a mistake you made and what you changed after it.", families: [failure, self-awareness, feedback], round: [recruiter, hiring-manager, peer]}
+  - {id: q-collaboration, q: "Tell me about working with someone whose approach was very different from yours.", families: [collaboration, conflict, stakeholder-management], round: [hiring-manager, peer]}
+  - {id: q-learn-fast, q: "Tell me about something you had to learn quickly to get the job done.", families: [learning, adaptability, ai-strategy], round: [hiring-manager, peer]}
+  - {id: q-quality, q: "How do you know your work is good before you hand it over?", families: [quality, execution, customer-research], round: [hiring-manager, peer]}

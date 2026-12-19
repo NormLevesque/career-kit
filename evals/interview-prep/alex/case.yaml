@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: interview-prep-alex
+description: Builds a hiring manager prep packet for Alex (made up). Questions map to stories through the script, the app ownership gap gets an honest answer, story numbers stay exact, and the draft story is flagged.
+tags: [smoke, interview-prep]
+context:
+  scaffold_script: fixtures.sh
+execution:
+  max_turns: 50
+  timeout_seconds: 900
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Bash, Skill]

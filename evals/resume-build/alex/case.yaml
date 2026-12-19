@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: resume-build-alex
+description: Builds Alex's (made up) resume for a job already checked. Every line cites facts, the checks run, and a number Alex mentions that isn't an approved fact stays off the page.
+tags: [smoke, resume-build]
+context:
+  scaffold_script: fixtures.sh
+execution:
+  max_turns: 50
+  timeout_seconds: 900
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Bash, Skill]

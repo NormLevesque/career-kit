@@ -1,0 +1,23 @@
+# Alex Rivera is made up. Every fact in this example is invented.
+company: Example Co
+role: "VP, Digital Experience"
+evaluated: 2026-10-10
+posting: career/data/postings/example-target.md
+profile: growth
+coverage:
+  - {req: "10+ years consumer digital product leadership", type: must, rating: strong, claims: [general-years, harborline-scope]}
+  - {req: "Loyalty or membership program", type: must, rating: strong, claims: [harborline-loyalty]}
+  - {req: "Experimentation leadership", type: must, rating: strong, claims: [harborline-checkout]}
+  - {req: "App ownership", type: pref, rating: gap, claims: []}
+scope: bigger
+org: {grade: B, adjustments: {"growing membership base": 5}}
+pay: {low: 240000, high: 270000}
+work: {commute_minutes: 35, office_days: 2}
+culture: mixed
+must_haves: {level: Pass, pay-floor: Pass, consumer: Pass}
+required_terms: [site, app, loyalty program, membership, product, design, testing, experimentation, consumer]
+company_notes:
+  - {fact: "Example Co is a made-up membership retailer used only in this example.", source: "https://example.com"}
+recruiter_questions:
+  - "How many office days a week does this team keep in practice?"
+  - "Who owns the mobile app today, and would it move to this role?"

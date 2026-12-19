@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: set-up-my-career-from-resume
+description: Builds a made-up person's facts and profile from a resume and a LinkedIn export. Every number comes from the sources, the date the two sources disagree on is asked about, not picked, and the facts check passes.
+tags: [smoke, set-up-my-career]
+context:
+  scaffold_script: fixtures.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Write, Edit, Glob, Grep, Bash, Skill]

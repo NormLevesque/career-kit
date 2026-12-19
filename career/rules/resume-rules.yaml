@@ -1,0 +1,19 @@
+# Resume rules the lint and build checks use. Copy this file to your own career/rules/ to change it.
+version: 1.0
+banned_phrases:
+  - {pattern: "results-driven|proven track record|passionate about|synergies|thought leader", severity: warn, why: "Template language."}
+  - {pattern: "spearhead|orchestrat(ed|ing)|utiliz", severity: warn, why: "Inflated verbs; use plain ones."}
+  - {pattern: "I.ll be (direct|honest|candid)|to be (honest|frank)|candidly|frankly", severity: error, why: "AI-sounding preamble."}
+  - {pattern: "\\$\\d[\\d.]*[KMB]? ?/ ?\\$\\d", severity: error, why: "Label every figure."}
+context_rules: []
+number_trace:
+  enabled: true
+  ignore_small_integers_below: 13
+  ignore_years: true
+  ignore_patterns: []
+posting_echo: {ngram: 4, warn_over_percent: 8}
+cover_note: {min_words: 150, max_words: 250}
+format:
+  max_pages: 2
+  forbidden_sections: ["Skills", "Core Competencies", "Keywords"]
+  how_i_work_lines: {min: 3, max: 6}
