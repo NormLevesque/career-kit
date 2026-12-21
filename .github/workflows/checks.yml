@@ -13,17 +13,13 @@ jobs:
           python-version: "3.12"
       - name: Install PyYAML
         run: pip install pyyaml
-      - name: Shape and voice
-        run: python3 tests/test_kit.py
-      - name: Engine
-        run: python3 career/engine/tests/test_engine.py
-      - name: Privacy
+      - name: Release gate, free checks (tests, privacy; evals run at release on a signed-in machine)
         env:
           PRIVACY_DENY: ${{ secrets.PRIVACY_DENY }}
         run: |
           if [ -n "$PRIVACY_DENY" ]; then
             printf '%s\n' "$PRIVACY_DENY" > "$RUNNER_TEMP/deny.yaml"
-            python3 tests/privacy_scan.py . --deny "$RUNNER_TEMP/deny.yaml"
+            python3 scripts/gate.py --no-evals --deny "$RUNNER_TEMP/deny.yaml"
           else
-            python3 tests/privacy_scan.py .
+            python3 scripts/gate.py --no-evals
           fi
