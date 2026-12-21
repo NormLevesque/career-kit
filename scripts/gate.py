@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release gate 1.2: the one check every release runs, the same in every repo.
+"""Release gate 1.3: the one check every release runs, the same in every repo.
 
 Every repo carries a byte-identical copy as scripts/gate.py; what differs per repo lives in
 gate.json at the repo root. The canonical copy and its tests live with the release tooling
@@ -29,6 +29,9 @@ What it does, in order:
      e. run      claude plugin eval with the plugin arm only, pinned models (the agent on
                  the model the skill really runs on, judges on Sonnet), every check passing
                  on every run (threshold 1.0, never lowered).
+     quarantine  a case tagged `quarantined` in its case.yaml skips releases (said in the
+                 summary) but still runs with --all, so the weekly run keeps reporting it.
+                 Quarantine is a release-bar change: Norm's call, with a release-notes line.
      f. sort     a run that ended on a usage limit, rate limit, overload or sign-in problem
                  is INFRA: nothing is wrong with the work, so the gate stops and says so.
                  A real failure found in the same run still wins: it is reported as FAIL,
@@ -56,7 +59,7 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.2"
+VERSION = "1.3"
 
 DEFAULTS = {
     "tier": "private",
@@ -471,6 +474,12 @@ def run_evals(root, cfg, args, tier):
             picked, reason = pick_cases(cases, changed_paths(base), ev, False)
             if not picked:
                 return "evals skipped: no change since %s reaches a case" % base
+    quarantined = [] if args.all else [c for c in picked if "quarantined" in c["tags"]]
+    if quarantined:
+        picked = [c for c in picked if c not in quarantined]
+        log("quarantined, not run at release (the weekly --all run still runs them): " + ", ".join(c["name"] for c in quarantined))
+        if not picked:
+            return "evals skipped: only quarantined case(s) reached (%s)" % ", ".join(c["name"] for c in quarantined)
     log("evals: %d of %d case(s): %s" % (len(picked), len(cases), reason))
 
     settings = {"model": ev["model"], "judge": ev["judge_model"], "runs": ev["runs"], "ablation": args.ablation,
