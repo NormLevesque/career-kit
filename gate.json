@@ -1,0 +1,17 @@
+{
+  "_about": "Release gate settings for scripts/gate.py. Public tier: every eval case runs, three times, with the agent under test on Sonnet and Sonnet judges; every check must pass on every run. Never lower runs or the 1.0 bar to get a release through.",
+  "tier": "public",
+  "checks": [
+    "python3 tests/test_kit.py",
+    "python3 career/engine/tests/test_engine.py",
+    "python3 tests/privacy_scan.py . $GATE_DENY"
+  ],
+  "evals": {
+    "model": "sonnet",
+    "judge_model": "sonnet",
+    "runs": 3,
+    "concurrency": 4,
+    "allow_tools": "Write,Edit,Bash",
+    "max_cost_usd": 20
+  }
+}

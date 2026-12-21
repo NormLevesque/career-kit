@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 # Release the career kit from an up-to-date main. The version bump and changelog come in through a pull request like any change;
-# this script only checks, runs the evals, tags that version and publishes the GitHub release with the zip. It never commits to main.
-# Usage: scripts/release.sh [--deny PATH] [--publish-only]
-# Last line: RELEASE OK <version> | RELEASE FAIL <step>: <reason>
+# this script runs the release gate (scripts/gate.py with gate.json: tests, privacy, then every eval case on pinned models),
+# tags that version and publishes the GitHub release with the zip. It never commits to main.
+# Usage: scripts/release.sh [--dry] [--deny PATH] [--publish-only]
+#   --dry           run the free checks and the fixture preflight, say what the evals would run; tag and publish nothing
+#   --publish-only  the tag is already pushed (its tree passed the gate); only build the zip and publish
+# Last line: RELEASE OK <version> | RELEASE DRY OK ... | RELEASE FAIL <step>: <reason> | RELEASE INFRA <step>: <reason>
+# RELEASE INFRA means a usage limit or sign-in problem: nothing to fix, rerun later; cases that passed are not rerun.
 set -Eeuo pipefail
 fail() { echo "RELEASE FAIL $1: $2"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
-DENY=""; ONLY=""
+DENY=""; ONLY=""; DRY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --deny) DENY="$2"; shift ;;
     --publish-only) ONLY=1 ;;
+    --dry) DRY=1 ;;
     *) fail init "unknown argument: $1" ;;
   esac; shift
 done
@@ -19,16 +24,20 @@ done
 command -v gh >/dev/null || fail init "the GitHub CLI (gh) is needed to publish the release"
 git pull --quiet --ff-only || fail sync "could not fast-forward main"
 
-python3 tests/test_kit.py >/dev/null || fail shape "tests/test_kit.py failed; run it to see why"
-python3 career/engine/tests/test_engine.py >/dev/null || fail engine "career/engine/tests/test_engine.py failed; run it to see why"
-if [ -n "$DENY" ]; then python3 tests/privacy_scan.py . --deny "$DENY" >/dev/null || fail privacy "private data found; run tests/privacy_scan.py to see where"
-else python3 tests/privacy_scan.py . >/dev/null || fail privacy "private data found"; fi
-
-command -v claude >/dev/null || fail evals "Claude Code is needed to run the evals"
-claude plugin eval . --scaffold --allow-tools Write,Edit,Bash >&2 || fail evals "an eval case failed; read the verdicts, then fix the skill or the check, never the bar"
+if [ -z "$ONLY" ]; then   # --publish-only: the tag is already pushed, and its tree passed the gate
+  GATE_ARGS="--tier public"; [ -z "$DRY" ] || GATE_ARGS="$GATE_ARGS --dry"
+  set +e
+  if [ -n "$DENY" ]; then GATE_OUT=$(python3 scripts/gate.py $GATE_ARGS --deny "$DENY"); else GATE_OUT=$(python3 scripts/gate.py $GATE_ARGS); fi
+  RC=$?; set -e
+  GATE_LINE=$(printf '%s\n' "$GATE_OUT" | tail -1)
+  if [ "$RC" -eq 3 ]; then echo "RELEASE INFRA gate: ${GATE_LINE#GATE INFRA }"; exit 3; fi
+  [ "$RC" -eq 0 ] || fail gate "${GATE_LINE#GATE FAIL }"
+  echo "$GATE_LINE" >&2
+fi
 
 PJ=.claude-plugin/plugin.json
 V=$(python3 -c "import json;print(json.load(open('$PJ'))['version'])")
+[ -z "$DRY" ] || { echo "RELEASE DRY OK $V | ${GATE_LINE#GATE DRY OK } | nothing tagged or published"; exit 0; }
 if [ -z "$ONLY" ]; then
 git rev-parse -q --verify "refs/tags/v$V" >/dev/null && fail version "v$V is already released; bump the version in plugin.json and CHANGELOG.md in your pull request"
 grep -q "^## $V " CHANGELOG.md || fail version "CHANGELOG.md has no section for $V; add it in your pull request"
