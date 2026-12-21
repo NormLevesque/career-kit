@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release gate 1.0: the one check every release runs, the same in every repo.
+"""Release gate 1.1: the one check every release runs, the same in every repo.
 
 Every repo carries a byte-identical copy as scripts/gate.py; what differs per repo lives in
 gate.json at the repo root. The canonical copy and its tests live with the release tooling
@@ -7,6 +7,13 @@ gate.json at the repo root. The canonical copy and its tests live with the relea
 then copy it with that folder's sync script.
 
 What it does, in order:
+  0. guards    free, and they cannot be turned off from gate.json:
+     floors    gate.json may not go below 3 runs, may not judge or test on Haiku, and must
+               keep a cost ceiling. The 1.0 bar is fixed in this file.
+     notes     an existing eval check (grader, case.yaml, prompt.md, fixtures) that was changed
+               or removed needs a line in the release notes or changelog that mentions evals,
+               saying what changed and why.
+     coverage  a new skill ships with at least one eval case (evals/<skill>/).
   1. checks    the repo's own commands from gate.json (tests, build, privacy). Free.
   2. evals     only if the repo has an evals/ folder:
      a. pick     the cases a change can reach: a case's own files, its skill, the skill's
@@ -45,7 +52,7 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.0"
+VERSION = "1.1"
 
 DEFAULTS = {
     "tier": "private",
@@ -244,6 +251,70 @@ def case_key(tree, case, settings):
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
 
 
+# ---------------------------------------------------------------- guards
+FLOOR_RUNS = 3
+STRONG_MODEL = re.compile(r"^(sonnet|opus|claude-(sonnet|opus)[\w.-]*)$")
+
+
+def check_floors(ev):
+    bad = []
+    try:
+        if int(ev.get("runs", 0)) < FLOOR_RUNS:
+            bad.append("runs is %s; the floor is %d" % (ev.get("runs"), FLOOR_RUNS))
+    except (TypeError, ValueError):
+        bad.append("runs is not a number")
+    for k in ("model", "judge_model"):
+        if not STRONG_MODEL.match(str(ev.get(k, ""))):
+            bad.append("%s is '%s'; it must be sonnet or opus (model selection rule)" % (k, ev.get(k)))
+    try:
+        if not float(ev.get("max_cost_usd", 0)) > 0:
+            bad.append("max_cost_usd must be a positive ceiling")
+    except (TypeError, ValueError):
+        bad.append("max_cost_usd is not a number")
+    if bad:
+        finish("FAIL", "floors", "gate.json is below the release floor: %s. Floors live in scripts/gate.py and change only as a release-tooling change Norm asked for" % "; ".join(bad), 1)
+
+
+EVAL_FILE = re.compile(r"^evals/.+/(graders/[^/]+|case\.yaml|prompt\.md|fixtures\.sh)$")
+NOTES = ("docs/release-notes.md", "CHANGELOG.md", "standards/CHANGELOG.md")
+
+
+def check_eval_changes(base):
+    """Changing or removing an existing check is allowed, but never silently."""
+    st = git("diff", "--name-status", "-M", base, check=False).splitlines()
+    touched = []
+    for line in st:
+        parts = line.split("\t")
+        code = parts[0][:1]
+        if code in "MDR" and EVAL_FILE.match(parts[1]) and not parts[1].startswith(("evals/results/", "evals/calibration/")):
+            touched.append(parts[1])
+    if not touched:
+        return
+    added = git("diff", "-U0", base, "--", *NOTES, check=False)
+    lines = [l for l in added.splitlines() if l.startswith("+") and not l.startswith("+++")]
+    if any(re.search(r"\beval", l, re.I) for l in lines):
+        return
+    finish("FAIL", "eval-notes", "%d existing eval check(s) changed or removed (%s%s) with no release-notes or changelog line about evals. Say what changed and why (the skill was wrong, or the check was)" % (
+        len(touched), ", ".join(touched[:3]), ", ..." if len(touched) > 3 else ""), 1)
+
+
+def check_new_skills(base, root):
+    st = git("diff", "--name-status", base, check=False).splitlines()
+    st += ["A\t" + f for f in git("ls-files", "--others", "--exclude-standard").split()]
+    missing = []
+    for line in st:
+        parts = line.split("\t")
+        m = re.match(r"^skills/([^/]+)/SKILL\.md$", parts[-1])
+        if parts[0][:1] == "A" and m and not find_cases_for(root, m.group(1)):
+            missing.append(m.group(1))
+    if missing:
+        finish("FAIL", "coverage", "new skill(s) with no eval case: %s. Add at least one case under evals/<skill>/ before it ships" % ", ".join(sorted(set(missing))), 1)
+
+
+def find_cases_for(root, skill):
+    return [c for c in find_cases(root) if c["skill"] == skill]
+
+
 # ---------------------------------------------------------------- steps
 def run_checks(cmds, deny):
     env = dict(os.environ, GATE_DENY=("--deny %s" % deny) if deny else "")
@@ -386,7 +457,7 @@ def run_evals(root, cfg, args, tier):
     preflight_account()
 
     env = dict(os.environ, ANTHROPIC_MODEL=ev["model"])
-    stamp = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H-%M-%S")
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
     spent, secs, failures = 0.0, 0, []
     queue = [(c, 0) for c in todo]
     # one call for the whole set when every case is due (fastest); otherwise one call per case
@@ -460,7 +531,7 @@ def main(argv=None):
     os.chdir(root)
     cfg = load_config(root)
     tier = args.tier or cfg.get("tier", "private")
-    RESULT = {"repo": os.path.basename(root), "tier": tier, "at": datetime.datetime.utcnow().isoformat() + "Z"}
+    RESULT = {"repo": os.path.basename(root), "tier": tier, "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     if args.record:
         import atexit
 
@@ -472,6 +543,12 @@ def main(argv=None):
                 pass
         atexit.register(_record)
 
+    if os.path.isdir(os.path.join(root, "evals")) or os.path.isdir(os.path.join(root, "skills")):
+        check_floors(cfg["evals"])
+        base = args.base or default_base(tier)
+        if base:
+            check_eval_changes(base)
+            check_new_skills(base, root)
     run_checks(cfg.get("checks") or [], args.deny)
     summary = "checks passed"
     if os.environ.get("RELEASE_GATE_NO_EVALS") == "1":   # tests of the release scripts themselves
