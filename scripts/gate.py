@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release gate 1.1: the one check every release runs, the same in every repo.
+"""Release gate 1.2: the one check every release runs, the same in every repo.
 
 Every repo carries a byte-identical copy as scripts/gate.py; what differs per repo lives in
 gate.json at the repo root. The canonical copy and its tests live with the release tooling
@@ -19,9 +19,10 @@ What it does, in order:
      a. pick     the cases a change can reach: a case's own files, its skill, the skill's
                  listed dependencies, or a shared file. --all (and the public tier) runs
                  every case.
-     b. cache    a case that already passed on this exact tree, with the same models and
-                 settings, is not run again. A retry after a push or publish failure costs
-                 nothing, and a rerun after a usage limit only runs what is left.
+     b. cache    a case that already passed with the same files (the files that case can
+                 reach, as in step a) and the same models and settings is not run again. A
+                 retry after a push or publish failure costs nothing, a rerun after a usage
+                 limit only runs what is left, and fixing one skill reruns only its cases.
      c. scaffold every picked case's fixtures run in a temporary folder first, so a broken
                  fixture fails here for free instead of inside a paid run.
      d. account  one tiny model call. A sign-in or usage-limit problem stops here.
@@ -30,7 +31,10 @@ What it does, in order:
                  on every run (threshold 1.0, never lowered).
      f. sort     a run that ended on a usage limit, rate limit, overload or sign-in problem
                  is INFRA: nothing is wrong with the work, so the gate stops and says so.
-                 A broken scaffold or interrupted run is retried once.
+                 A real failure found in the same run still wins: it is reported as FAIL,
+                 with the cases the limit kept from running. A broken scaffold or
+                 interrupted run is retried once. Results land in the main checkout's
+                 evals/results, also when the gate runs in a release's temporary worktree.
 
 Last line, always one of:
   GATE OK <summary> | GATE DRY OK <summary> | GATE FAIL <step>: <reason> | GATE INFRA <step>: <reason>
@@ -52,7 +56,7 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 DEFAULTS = {
     "tier": "private",
@@ -196,26 +200,30 @@ def find_cases(root, eval_dir="evals"):
     return cases
 
 
+def reach(f, cases, ev):
+    """The cases one file can affect: its own case, else its skill's cases (skill folder, the skill's
+    eval folder, listed dependencies), else every case for a shared file."""
+    if under(f, BASE_IGNORE + list(ev.get("ignore") or [])):
+        return []
+    own = [c for c in cases if under(f, [c["dir"] + "/"])]
+    if own:
+        return own   # a file inside one case's folder belongs to that case alone
+    depends = ev.get("depends") or {}
+    hits = [c for c in cases
+            if under(f, ["evals/%s/" % c["skill"], "skills/%s/" % c["skill"]] + list(depends.get(c["skill"], [])))]
+    if not hits and not f.startswith(("evals/", "skills/")):
+        shared = ev.get("shared")
+        if shared is None or under(f, shared):
+            hits = list(cases)
+    return hits
+
+
 def pick_cases(cases, changed, ev, run_all):
     if run_all:
         return list(cases), "every case"
-    ignore = BASE_IGNORE + list(ev.get("ignore") or [])
-    shared = ev.get("shared")
-    depends = ev.get("depends") or {}
     picked, why = [], {}
     for f in changed:
-        if under(f, ignore):
-            continue
-        own = [c for c in cases if under(f, [c["dir"] + "/"])]
-        if own:
-            hits = own   # a file inside one case's folder belongs to that case alone
-        else:
-            hits = [c for c in cases
-                    if under(f, ["evals/%s/" % c["skill"], "skills/%s/" % c["skill"]] + list(depends.get(c["skill"], [])))]
-        if not hits and not f.startswith(("evals/", "skills/")):
-            if shared is None or under(f, shared):
-                hits = list(cases)
-        for c in hits:
+        for c in reach(f, cases, ev):
             if c["name"] not in why:
                 picked.append(c)
                 why[c["name"]] = f
@@ -246,9 +254,39 @@ def cache_dir():
     return d
 
 
-def case_key(tree, case, settings):
-    blob = json.dumps({"tree": tree, "case": case["name"], "settings": settings}, sort_keys=True)
+def case_fingerprints(cases, ev):
+    """One hash per case over exactly the files that case can reach (reach()), as they are now,
+    committed or not. A version bump alone does not change it."""
+    tree = tree_hash(None)
+    fps = {c["name"]: hashlib.sha256() for c in cases}
+    for entry in git("ls-tree", "-r", "-z", tree).split("\0"):
+        if not entry:
+            continue
+        meta, path = entry.split("\t", 1)
+        sha = meta.split()[2]
+        hits = reach(path, cases, ev)
+        if not hits:
+            continue
+        if path in VERSION_FILES:   # hash the file without its version lines
+            body = git("cat-file", "-p", sha, check=False)
+            sha = hashlib.sha256("\n".join(l for l in body.splitlines() if '"version"' not in l).encode()).hexdigest()
+        for c in hits:
+            fps[c["name"]].update(("%s %s\n" % (path, sha)).encode())
+    return {k: v.hexdigest() for k, v in fps.items()}
+
+
+def case_key(fp, case, settings):
+    blob = json.dumps({"files": fp, "case": case["name"], "settings": settings}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
+
+
+def main_checkout(root):
+    """The main working tree, also from inside a linked worktree (where results must survive)."""
+    p = run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"])
+    common = p.stdout.strip() if p.returncode == 0 else ""
+    if common and os.path.basename(common) == ".git" and os.path.isdir(os.path.dirname(common)):
+        return os.path.dirname(common)
+    return root
 
 
 # ---------------------------------------------------------------- guards
@@ -437,28 +475,29 @@ def run_evals(root, cfg, args, tier):
 
     settings = {"model": ev["model"], "judge": ev["judge_model"], "runs": ev["runs"], "ablation": args.ablation,
                 "tools": ev.get("allow_tools", ""), "claude": claude_version(), "gate": VERSION}
-    tree = tree_hash(root)
+    fps = case_fingerprints(cases, ev)
     cdir = cache_dir()
     todo = []
     for c in picked:
-        key = case_key(tree, c, settings)
+        key = case_key(fps[c["name"]], c, settings)
         if not args.no_cache and os.path.exists(os.path.join(cdir, key + ".pass")):
-            log("cached pass: %s (this exact tree already passed with these settings)" % c["name"])
+            log("cached pass: %s (already passed with these files and settings)" % c["name"])
         else:
             c["key"] = key
             todo.append(c)
 
     preflight_scaffolds(root, todo)
     if args.dry:
-        return "would run %d case(s) x %d runs on %s (judge %s); %d already passed on this tree" % (
+        return "would run %d case(s) x %d runs on %s (judge %s); %d already passed with these files" % (
             len(todo), ev["runs"], ev["model"], ev["judge_model"], len(picked) - len(todo))
     if not todo:
-        return "evals: %d case(s) already passed on this exact tree" % len(picked)
+        return "evals: %d case(s) already passed with these files and settings" % len(picked)
     preflight_account()
 
     env = dict(os.environ, ANTHROPIC_MODEL=ev["model"])
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
-    spent, secs, failures = 0.0, 0, []
+    spent, secs, failures, infra = 0.0, 0, [], []
+    results_root = main_checkout(root)
     queue = [(c, 0) for c in todo]
     # one call for the whole set when every case is due (fastest); otherwise one call per case
     batch = len(todo) == len(cases) and not any(c["name"] == "" for c in todo)
@@ -468,7 +507,7 @@ def run_evals(root, cfg, args, tier):
         else:
             group, names = [queue[0][0]], queue[0][0]["name"]
         attempt = queue[0][1]
-        out_dir = os.path.join(root, "evals", "results", "%s-gate%s" % (stamp, "" if names is None else "-" + re.sub(r"[^\w-]", "", names)))
+        out_dir = os.path.join(results_root, "evals", "results", "%s-gate%s" % (stamp, "" if names is None else "-" + re.sub(r"[^\w-]", "", names)))
         os.makedirs(out_dir, exist_ok=True)
         cmd = eval_cmd(ev, names, out_dir, args.ablation, any(c["scaffold"] for c in group))
         log("run: %s%s" % ("all cases" if names is None else names, " (retry)" if attempt else ""))
@@ -490,10 +529,11 @@ def run_evals(root, cfg, args, tier):
         for c in group:
             verdict, detail = judge_case(by_name.get(c["name"], {}))
             if verdict == "pass":
-                open(os.path.join(cdir, c["key"] + ".pass"), "w").write(json.dumps({"case": c["name"], "tree": tree, "at": stamp}))
+                open(os.path.join(cdir, c["key"] + ".pass"), "w").write(json.dumps({"case": c["name"], "at": stamp}))
                 log("pass: " + c["name"])
             elif verdict == "infra":
-                finish("INFRA", "evals", "%s: %s. Nothing is wrong with the work; cases that passed are kept, rerun when it clears" % (c["name"], " ".join(detail.split())[:200]), 3)
+                infra.append((c["name"], " ".join(detail.split())[:200]))
+                log("not run (infra): %s: %s" % (c["name"], detail[:120]))
             elif verdict == "retry" and attempt == 0:
                 log("retry once: %s (%s)" % (c["name"], detail[:120]))
                 next_queue.append((c, 1))
@@ -502,11 +542,18 @@ def run_evals(root, cfg, args, tier):
                 log("FAIL %s: %s" % (c["name"], detail))
         queue = next_queue + ([] if batch else queue[1:])
         batch = False   # retries go one case at a time
+        if infra:
+            break   # a usage limit or sign-in problem: running more now only burns more
+    if infra and failures:
+        finish("FAIL", "evals", "%d case(s) failed: %s. %d more not run (%s), so rerun after fixing. Results in %s/evals/results; fix the skill or the check, never the bar" % (
+            len(failures), failures[0][:300], len(infra) + len(queue), infra[0][1][:120], os.path.basename(results_root)), 1)
+    if infra:
+        finish("INFRA", "evals", "%s: %s. Nothing is wrong with the work; cases that passed are kept, rerun when it clears" % infra[0], 3)
     if RESULT is not None:
         RESULT.update({"cost_usd": round(spent, 2), "minutes": round(secs / 60.0, 1), "cases": [c["name"] for c in picked]})
     if failures:
         finish("FAIL", "evals", "%d of %d case(s) failed: %s. Read %s/evals/results, then fix the skill or the check, never the bar ($%.2f, %d min)" % (
-            len(failures), len(picked), failures[0][:300], os.path.basename(root), spent, secs // 60), 1)
+            len(failures), len(picked), failures[0][:300], os.path.basename(results_root), spent, secs // 60), 1)
     return "evals: %d case(s) x %d runs passed on %s, judge %s ($%.2f, %d min)" % (len(picked), ev["runs"], ev["model"], ev["judge_model"], spent, secs // 60)
 
 
