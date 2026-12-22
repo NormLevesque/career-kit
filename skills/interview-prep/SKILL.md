@@ -25,7 +25,7 @@ In the file names below, `<name>` is the job's evaluation file name without `.ya
    - Who's in the room: public professional background only.
    - Each likely question with its best story's 60-second version. A story still in draft gets a note to say it out loud before the interview.
    - Each gap: the honest answer and a bridge built only from their facts.
-   - Three questions to ask, one showing they did the homework.
+   - Exactly three questions to ask, one showing they did the homework. No extras or "also worth asking" lines; a question from the job fit check that matters more replaces one of the three.
    - For hiring manager and executive rounds, a 30, 60 and 90 day sketch specific to this company.
 3. **Offer one practice question now,** unless they said not to: ask it, let them answer, then give the one change that would help most.
 4. **Tell them** where the packet is (its path) and the one gap to prepare first. Never end the session before the packet file is written.
