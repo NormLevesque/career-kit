@@ -12,7 +12,7 @@ metadata:
 
 ## Before starting
 
-Ask, one at a time and only what you don't know: the company and role, the round (one of `recruiter`, `hiring-manager`, `peer`, `executive`, `panel`, or `readiness` for before anything is booked), the date, and who they're meeting if they know. Find the job's evaluation and posting in `career/data/`. With no evaluation, run `job-fit` first.
+If they've said not to ask, don't: use what they gave and what's in `career/data/`, and go straight to the steps. Otherwise ask, one at a time and only what you don't know: the company and role, the round (one of `recruiter`, `hiring-manager`, `peer`, `executive`, `panel`, or `readiness` for before anything is booked), the date, and who they're meeting if they know. Find the job's evaluation and posting in `career/data/`. With no evaluation, run `job-fit` first.
 
 ## Steps
 
@@ -27,11 +27,12 @@ In the file names below, `<name>` is the job's evaluation file name without `.ya
    - Each gap: the honest answer and a bridge built only from their facts.
    - Three questions to ask, one showing they did the homework.
    - For hiring manager and executive rounds, a 30, 60 and 90 day sketch specific to this company.
-3. **Offer one practice question now:** ask it, let them answer, then give the one change that would help most.
+3. **Offer one practice question now,** unless they said not to: ask it, let them answer, then give the one change that would help most.
+4. **Tell them** where the packet is (its path) and the one gap to prepare first. Never end the session before the packet file is written.
 
 ## Guards
 
 - Never invent a fact, number or story. A question with no story is a gap; say so.
 - Research people only for what they've said publicly about their work.
-- Keep every number exactly as it is in their facts.
+- Keep every number exactly as it is in their facts. The only figures about their results are their facts' figures: don't add counts of questions, stories or gaps, or any number you worked out.
 - Never write a retired fact's number in the packet, not even as a warning. Say "a retired figure" and name the approved fact to use instead.

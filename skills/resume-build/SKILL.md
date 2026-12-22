@@ -24,7 +24,11 @@ Find the job's evaluation in `career/data/evaluations/`. If there isn't one, run
 4. **Lint:** `python3 <kit>/career/engine/lint.py "<the resume file, PDF or Word>" --posting career/data/postings/<name>.md`. It must print LINT PASS. Fix and rebuild until it does.
 5. **Coverage:** `python3 <kit>/career/engine/coverage.py career/data/specs/<name>.yaml`. It must print COVERAGE PASS. A `missing` row means a fact exists but the page doesn't cite it: fix the spec. A required term that isn't on the page gets a fix in their words, or stays off when it's a true gap.
 6. **Look at it.** If page previews were written, read them: a block split across pages, an orphan line, crowding.
-7. **Show them** the file, what it covers and what it doesn't, and the cover note if there is one. If they mention a fact that isn't in their file, add it through `set-up-my-career` first, then cite it.
+7. **Show them** where the file is (its path), what it covers, each must-have it doesn't cover named by the gap in the evaluation, and the cover note if there is one.
+
+## When they mention something that isn't an approved fact
+
+Don't stop to ask. Build the resume from the approved facts, with that number or claim left off the page and out of the spec. In the reply, say it was held back because it isn't an approved fact yet, and offer to add it through `set-up-my-career` (or by confirming it), then rebuild with it cited.
 
 ## Never
 
