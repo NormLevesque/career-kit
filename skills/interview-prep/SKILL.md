@@ -19,7 +19,7 @@ If they've said not to ask, don't: use what they gave and what's in `career/data
 In the file names below, `<name>` is the job's evaluation file name without `.yaml`, and `<round>` is the round as written above.
 
 1. **Map questions to stories.** Write `career/data/prep/<name>-<round>.yaml`: `target`, `round`, `include_bank: true`, and `questions` drawn from the posting and the evaluation's gaps, each with `families` tags and a `source` (`posting`, or `expected` when it's a standard question for the round). Run `python3 <kit>/career/engine/prep.py career/data/prep/<name>-<round>.yaml` from the working folder. It must end with PREP OK.
-2. **Write the packet** at `career/data/prep/<name>-<round>.md` from the kit's `career/templates/prep-packet.md`:
+2. **Write the packet** right after PREP OK, at `career/data/prep/<name>-<round>.md` from the kit's `career/templates/prep-packet.md`. Don't stop to report the coverage or ask about gaps first; the gaps go in the packet:
    - The one-minute version: why this role, why now, in their words from `profile.yaml`, and the three things the interviewers should remember, each tied to a fact.
    - What the company cares about, from the evaluation's `company_notes` and the posting.
    - Who's in the room: public professional background only.
