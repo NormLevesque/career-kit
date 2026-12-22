@@ -31,7 +31,7 @@ What it does, in order:
                  on every run (threshold 1.0, never lowered).
      quarantine  a case tagged `quarantined` in its case.yaml skips releases (said in the
                  summary) but still runs with --all, so the weekly run keeps reporting it.
-                 Quarantine is a release-bar change: Norm's call, with a release-notes line.
+                 Quarantine is a release-bar change: the owner's call, with a release-notes line.
      f. sort     a run that ended on a usage limit, rate limit, overload or sign-in problem
                  is INFRA: nothing is wrong with the work, so the gate stops and says so.
                  A real failure found in the same run still wins: it is reported as FAIL,
@@ -313,7 +313,7 @@ def check_floors(ev):
     except (TypeError, ValueError):
         bad.append("max_cost_usd is not a number")
     if bad:
-        finish("FAIL", "floors", "gate.json is below the release floor: %s. Floors live in scripts/gate.py and change only as a release-tooling change Norm asked for" % "; ".join(bad), 1)
+        finish("FAIL", "floors", "gate.json is below the release floor: %s. Floors live in scripts/gate.py and change only as a release-tooling change the owner asked for" % "; ".join(bad), 1)
 
 
 EVAL_FILE = re.compile(r"^evals/.+/(graders/[^/]+|case\.yaml|prompt\.md|fixtures\.sh)$")
