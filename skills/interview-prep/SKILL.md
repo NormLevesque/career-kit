@@ -12,7 +12,7 @@ metadata:
 
 ## Before starting
 
-If they've said not to ask, don't: use what they gave and what's in `career/data/`, and go straight to the steps. Otherwise ask, one at a time and only what you don't know: the company and role, the round (one of `recruiter`, `hiring-manager`, `peer`, `executive`, `panel`, or `readiness` for before anything is booked), the date, and who they're meeting if they know. Find the job's evaluation and posting in `career/data/`. With no evaluation, run `job-fit` first.
+If they've said not to ask, don't: use what they gave and what's in `career/data/`, and go straight to the steps. If the round's date looks past, still build the packet they asked for and mention the date in one line; they may be prepping for a moved or repeat round. Otherwise ask, one at a time and only what you don't know: the company and role, the round (one of `recruiter`, `hiring-manager`, `peer`, `executive`, `panel`, or `readiness` for before anything is booked), the date, and who they're meeting if they know. Find the job's evaluation and posting in `career/data/`. With no evaluation, run `job-fit` first.
 
 ## Steps
 
